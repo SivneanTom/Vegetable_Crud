@@ -20,7 +20,20 @@ class VegetableController extends Controller
 
     public function store(Request $request)
     {
-        Vegetable::create($request->all());
+        $imageName = null;
+
+        if ($request->hasFile('image')) {
+            $imageName = time() . '.' . $request->image->extension();
+            $request->image->move(public_path('images'), $imageName);
+        }
+
+        Vegetable::create([
+            'name' => $request->name,
+            'price' => $request->price,
+            'quantity' => $request->quantity,
+            'image' => $imageName
+        ]);
+
         return redirect()->route('vegetables.index');
     }
 
@@ -33,14 +46,35 @@ class VegetableController extends Controller
     public function update(Request $request, $id)
     {
         $vegetable = Vegetable::find($id);
-        $vegetable->update($request->all());
+
+        $imageName = $vegetable->image;
+
+        if ($request->hasFile('image')) {
+            $imageName = time() . '.' . $request->image->extension();
+            $request->image->move(public_path('images'), $imageName);
+        }
+
+        $vegetable->update([
+            'name' => $request->name,
+            'price' => $request->price,
+            'quantity' => $request->quantity,
+            'image' => $imageName
+        ]);
 
         return redirect()->route('vegetables.index');
     }
 
     public function destroy($id)
     {
-        Vegetable::destroy($id);
+        $vegetable = Vegetable::find($id);
+
+        // delete image file (optional but good)
+        if ($vegetable->image && file_exists(public_path('images/' . $vegetable->image))) {
+            unlink(public_path('images/' . $vegetable->image));
+        }
+
+        $vegetable->delete();
+
         return redirect()->route('vegetables.index');
     }
 }

@@ -1,40 +1,54 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Vegetables</title>
-</head>
-<body>
+@extends('layouts.app')
 
-<h1>Vegetable List</h1>
+@section('content')
 
-<a href="{{ route('vegetables.create') }}">+ Add Vegetable</a>
+<!-- Home page -->
+<h2 class="mb-3">🥕 </h2>
 
-<table border="1" cellpadding="10">
-    <tr>
-        <th>Name</th>
-        <th>Price</th>
-        <th>Quantity</th>
-        <th>Action</th>
-    </tr>
+<table class="table table-bordered table-hover">
+    <thead class="table-success">
+        <tr>
+            <th>Image</th>
+            <th>Name</th>
+            <th>Price ($)</th>
+            <th>Quantity (Kg)</th>
+            <th width="200">Action</th>
+        </tr>
+    </thead>
 
-    @foreach($vegetables as $veg)
-    <tr>
-        <td>{{ $veg->name }}</td>
-        <td>{{ $veg->price }}</td>
-        <td>{{ $veg->quantity }}</td>
-        <td>
-            <a href="{{ route('vegetables.edit', $veg->id) }}">Edit</a>
+    <tbody>
+        @foreach($vegetables as $veg)
+        <tr>
 
-            <form action="{{ route('vegetables.destroy', $veg->id) }}" method="POST">
-                @csrf
-                @method('DELETE')
-                <button type="submit">Delete</button>
-            </form>
-        </td>
-    </tr>
-    @endforeach
+            <!-- IMAGE COLUMN -->
+            <td>
+                @if($veg->image)
+                <img src="{{ asset('images/' . $veg->image) }}" width="60" height="60" style="object-fit: cover; border-radius: 8px;">
+                @else
+                No Image
+                @endif
+            </td>
 
+            <td>{{ $veg->name }}</td>
+            <td>{{ $veg->price }}</td>
+            <td>{{ $veg->quantity }}</td>
+
+            <td>
+                <a href="{{ route('vegetables.edit', $veg->id) }}" style="background-color: #2ecc71;" class="btn btn-sm">Edit</a>
+
+                <form action="{{ route('vegetables.destroy', $veg->id) }}" method="POST" class="d-inline"
+                    onsubmit="return confirm('Are you sure you want to delete this vegetable?');">
+
+                    @csrf
+                    @method('DELETE')
+
+                    <button class="btn btn-danger btn-sm">Delete</button>
+                </form>
+            </td>
+
+        </tr>
+        @endforeach
+    </tbody>
 </table>
 
-</body>
-</html>
+@endsection
